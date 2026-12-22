@@ -90,13 +90,11 @@ final class AudioCapturePlugin: MyGoPlugin {
         defer { starting = false }
         let id = (args["id"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? UUID().uuidString
         let session = AVAudioSession.sharedInstance()
-        let builtIn = args["iosBuiltInMic"] as? Bool ?? false
+        let builtIn = args["builtInMic"] as? Bool ?? false
         do {
             try session.setCategory(.playAndRecord, mode: .measurement,
                                     options: builtIn ? [.defaultToSpeaker] : [.defaultToSpeaker, .allowBluetoothHFP])
-            if builtIn {
-                try? session.setAllowHapticsAndSystemSoundsDuringRecording(true)
-            } else if let devID = args["deviceId"] as? String, !devID.isEmpty,
+            if !builtIn, let devID = args["deviceId"] as? String, !devID.isEmpty,
                let port = session.availableInputs?.first(where: { $0.uid == devID }) {
                 try session.setPreferredInput(port)
             }

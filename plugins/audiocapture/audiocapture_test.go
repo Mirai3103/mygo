@@ -887,15 +887,15 @@ func TestRecorderCanceledReaderAndInFlightStartCancel(t *testing.T) {
 	}
 }
 
-func TestIOSBuiltInMicRequest(t *testing.T) {
+func TestBuiltInMicRequest(t *testing.T) {
 	for _, builtIn := range []bool{false, true} {
 		backend := NewFakeBackend(nil, func(req StreamRequest) (Stream, error) {
-			if req.IOSBuiltInMic != builtIn {
-				t.Errorf("IOSBuiltInMic = %v, want %v", req.IOSBuiltInMic, builtIn)
+			if req.BuiltInMic != builtIn {
+				t.Errorf("BuiltInMic = %v, want %v", req.BuiltInMic, builtIn)
 			}
 			return nil, ErrNoDevice
 		})
-		rec, err := Open(Options{Backend: backend, IOSBuiltInMic: builtIn})
+		rec, err := Open(Options{Backend: backend, BuiltInMic: builtIn})
 		if err != nil {
 			t.Fatal(err)
 		}
