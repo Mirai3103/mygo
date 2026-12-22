@@ -66,6 +66,19 @@ func TestSizeLimitsOfContent(t *testing.T) {
 	eventually(t, "a page area of 360 by 220", contentIs(360, 220))
 }
 
+// TestContentSizeBelowMenuBar checks that a window sized by its content
+// gives the page the size asked for below the application's menu bar, which
+// it gets as it is made.
+func TestContentSizeBelowMenuBar(t *testing.T) {
+	prev := mygo.App.Menu()
+	defer mygo.App.SetMenu(prev)
+	mygo.App.SetMenu(mygo.NewMenu([]*mygo.MenuItem{{Label: "App", Submenu: []*mygo.MenuItem{{Label: "Item"}}}}))
+	w := newWindow(t, mygo.WindowOptions{X: 120, Y: 140, Width: 360, Height: 260, UseContentSize: true})
+	if width, height := w.ContentSize(); width != 360 || height != 260 {
+		t.Errorf("content size = %dx%d, want 360x260", width, height)
+	}
+}
+
 // Numbers the runs of the test below (go test -count), as windowStateRuns.
 var restoredLimitsRuns atomic.Int32
 
