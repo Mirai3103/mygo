@@ -476,12 +476,12 @@ func (w *window) keepLimits() {
 }
 
 // limitsPx returns the window's minimum and maximum sizes in pixels at
-// dpi, 0 where it has none. A window sized by its content
-// (UseContentSize) has them for its content, as Electron's windows that
-// use their content size do: the frame around it is added.
+// dpi, 0 where it has none. A window with ContentLimits has them for its
+// content, as Electron's windows that use their content size do: the
+// frame around it is added.
 func (w *window) limitsPx(dpi int) (minW, minH, maxW, maxH int32) {
 	var frameW, frameH int32
-	if w.opts.UseContentSize {
+	if w.opts.ContentLimits {
 		frameW, frameH = w.frameSize(dpi)
 	}
 	lim := func(v int, frame int32) int32 {
@@ -1421,7 +1421,7 @@ func (w *window) ContentBounds() platform.Rect {
 }
 
 // SetMinimumSize limits the window's size, or its content's with
-// UseContentSize. A window already smaller grows (keepLimits).
+// ContentLimits. A window already smaller grows (keepLimits).
 func (w *window) SetMinimumSize(s platform.Size) {
 	w.minW, w.minH = s.Width, s.Height
 	w.keepLimits()
