@@ -133,7 +133,10 @@ func TestSizeLimitsOfRestoredContent(t *testing.T) {
 
 			open()
 			eventually(t, "a restored page area of 320 by 240", contentIs(320, 240))
+			// AppKit lets the app's own sizes past the limits: giving it one
+			// more has the window kept within all of them there too.
 			w.SetContentSize(200, 150)
+			w.SetMaximumSize(900, 700)
 			eventually(t, "a page area no smaller than 320 by 240", contentIs(320, 240))
 			w.SetMinimumSize(400, 300)
 			eventually(t, "a page area of 400 by 300", contentIs(400, 300))
