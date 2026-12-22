@@ -25,6 +25,10 @@ final class PushPlugin: MyGoPlugin {
             self.nextKey += 1
             let key = self.nextKey
             self.asking[key] = answer
+            // The host shows what Go doesn't answer in 3 seconds: forget it then.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+                self?.asking.removeValue(forKey: key)?(true)
+            }
             PluginHost.emit("push", "present", [
                 "key": key,
                 "id": n.request.identifier,

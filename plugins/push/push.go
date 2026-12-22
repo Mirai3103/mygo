@@ -71,6 +71,9 @@ var (
 	presentMu   sync.Mutex
 	presentFn   func([]byte) bool
 	presentOnce sync.Once
+	// presentSend keeps what the host is told in order: each send tells
+	// the decider set last, so the host ends with it.
+	presentSend sync.Mutex
 )
 
 // SetPresentation decides, on the main thread, whether a notification that
@@ -83,9 +86,15 @@ func SetPresentation(show func(data []byte) bool) {
 	presentMu.Unlock()
 	native := mygo.Native(pluginID)
 	presentOnce.Do(func() { native.On("present", presentNative) })
-	on := show != nil
 	mygo.App.WhenReady(func() {
-		go native.Call(context.Background(), "setPresentation", map[string]bool{"on": on}, nil)
+		go func() {
+			presentSend.Lock()
+			defer presentSend.Unlock()
+			presentMu.Lock()
+			on := presentFn != nil
+			presentMu.Unlock()
+			native.Call(context.Background(), "setPresentation", map[string]bool{"on": on}, nil)
+		}()
 	})
 }
 
