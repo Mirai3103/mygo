@@ -8,6 +8,8 @@ import (
 	"log"
 
 	"github.com/egoist/mygo"
+	_ "github.com/egoist/mygo/plugins/audiocapture"
+	_ "github.com/egoist/mygo/plugins/push"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
