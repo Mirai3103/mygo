@@ -122,3 +122,19 @@ func TestContextShapeRichTextWithTheme(t *testing.T) {
 		}
 	}, 400, 100)
 }
+
+// A theme without a FontSize shapes in the system's: its FixedLineHeight
+// is not one over no size, an infinite one (#4382).
+func TestContextShapeWithoutThemeFontSize(t *testing.T) {
+	NewTester(func() {
+		c := Current()
+		c.SetTheme(&Theme{Text: style.Hex("#000000")})
+		st := style.FixedLineHeight(40)
+		if l := c.ShapeText("text", st, 0); l.Height != 40 {
+			t.Errorf("ShapeText measures %v high, want 40", l.Height)
+		}
+		if l := c.ShapeRichTextWith([]Span{{Text: "text"}}, st, TextShape{}); l.Height != 40 {
+			t.Errorf("ShapeRichTextWith measures %v high, want 40", l.Height)
+		}
+	}, 400, 100)
+}
