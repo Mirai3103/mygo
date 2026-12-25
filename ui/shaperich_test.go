@@ -94,3 +94,11 @@ func TestTextCaretHelpers(t *testing.T) {
 		t.Errorf("into right-to-left text, the selection holds %v", got)
 	}
 }
+
+// The package function keeps s.FixedLineHeight, as ShapeText does (#4382).
+func TestShapeRichTextFixedLineHeight(t *testing.T) {
+	l := ShapeRichText([]Span{{Text: "two words"}}, style.FixedLineHeight(60), 1)
+	if n := len(l.Lines); n < 2 || l.Height != 60*float32(n) {
+		t.Errorf("%d lines measure %v high, want 60 each", n, l.Height)
+	}
+}
