@@ -1744,6 +1744,12 @@ func (c *Context) ShapeText(s string, attrs style.Attr, width float32) *TextLayo
 // over attrs', and attrs in the theme's font and size where it names
 // none. A table sizes its columns so, from what its cells show.
 func (c *Context) ShapeRichText(spans []Span, attrs style.Attr, width float32) *TextLayout {
+	return c.ShapeRichTextWith(spans, attrs, TextShape{Width: width})
+}
+
+// ShapeRichTextWith lays spans out as Context.ShapeRichText does, as shape
+// says, as the function ShapeRichTextWith.
+func (c *Context) ShapeRichTextWith(spans []Span, attrs style.Attr, shape TextShape) *TextLayout {
 	e := c.e
 	st := e.styles.resolveAttrs(attrs)
 	fam, size := st.Font, st.FontSize
@@ -1753,7 +1759,8 @@ func (c *Context) ShapeRichText(spans []Span, attrs style.Attr, width float32) *
 	if size == 0 {
 		size = e.theme.FontSize
 	}
-	return shapeRich(e.text, spans, shapeStyle(st, fam, size), TextShape{Width: width, trim: st.TextBoxTrim, edges: st.TextBoxEdge})
+	shape.trim, shape.edges = st.TextBoxTrim, st.TextBoxEdge
+	return shapeRich(e.text, spans, shapeStyle(st, fam, size), shape)
 }
 
 // misfitOnce logs the first scene sceneMisfit found, of a window's paints.

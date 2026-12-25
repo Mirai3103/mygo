@@ -102,3 +102,23 @@ func TestShapeRichTextFixedLineHeight(t *testing.T) {
 		t.Errorf("%d lines measure %v high, want 60 each", n, l.Height)
 	}
 }
+
+// Context.ShapeRichTextWith takes the theme's font size where the style
+// names none, as ShapeRichText does, and lays out as TextShape says (#4382).
+func TestContextShapeRichTextWithTheme(t *testing.T) {
+	NewTester(func() {
+		c := Current()
+		theme := LightTheme()
+		theme.FontSize = 24
+		c.SetTheme(theme)
+		spans := []Span{{Text: "themed"}}
+		l := c.ShapeRichTextWith(spans, style.Attr{}, TextShape{Width: 300, Align: style.End})
+		want := ShapeRichTextWith(spans, style.FontSize(24), TextShape{Width: 300, Align: style.End})
+		if l.Width != want.Width || l.Height != want.Height {
+			t.Errorf("measures %v×%v, want %v×%v, as at 24", l.Width, l.Height, want.Width, want.Height)
+		}
+		if x := l.Lines[0].X; x <= 0 {
+			t.Errorf("the line starts at %v, want it at the end", x)
+		}
+	}, 400, 100)
+}

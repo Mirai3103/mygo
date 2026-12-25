@@ -7,6 +7,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/egoist/mygo/internal/text"
 	"github.com/egoist/mygo/style"
 )
 
@@ -97,4 +98,25 @@ func TestRenderDrawConcurrently(t *testing.T) {
 	for e := range errs {
 		t.Error(e)
 	}
+}
+
+// Rich text a Draw shapes or paints in RenderDraw lays out in its own text
+// system, as TextShape says, in the fonts ShapeRichText gives it (#4382).
+func TestRenderDrawShapesRichTextApart(t *testing.T) {
+	RenderDraw(100, 100, 1, func(p *Painter, r Rect) {
+		own, shared := p.e.text.LayoutsMade(), text.Shared().LayoutsMade()
+		spans := []Span{{Text: "shaped apart from the windows"}}
+		st := style.FixedLineHeight(40)
+		l := p.ShapeRichTextWith(spans, st, TextShape{Width: 60, NoBreakWords: true})
+		if l.Height != 40*float32(len(l.Lines)) || l.Width <= 0 {
+			t.Errorf("%d lines measure %v×%v", len(l.Lines), l.Width, l.Height)
+		}
+		p.RichText(0, 0, 60, Span{Text: "painted apart from the windows"})
+		if n := p.e.text.LayoutsMade() - own; n != 2 {
+			t.Errorf("%d layouts made in RenderDraw's text system, want 2", n)
+		}
+		if n := text.Shared().LayoutsMade() - shared; n != 0 {
+			t.Errorf("%d layouts made in the shared text system", n)
+		}
+	})
 }
